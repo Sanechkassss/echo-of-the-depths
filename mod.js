@@ -5,8 +5,12 @@ Object.assign(KEYMAP,{KeyG:"slam",KeyH:"whirl",KeyT:"fan"});
 (()=>{const j=document.getElementById("joy"),k=j.firstElementChild;let id=null;
 const set=(x,y)=>{setAct("left",x<-.3);setAct("right",x>.3);setAct("up",y<-.6);setAct("down",y>.6);k.style.transform=`translate(${x*70}%,${y*70}%)`;};
 const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.max(1,Math.hypot(x,y));set(x/l,y/l);};
-j.onpointerdown=e=>{id=e.pointerId;j.setPointerCapture(id);initAudio();input.pressed.start=true;mv(e);};
-j.onpointermove=mv;j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{id=null;set(0,0);};})();
+const z=document.getElementById("zone"),home=()=>{id=null;set(0,0);j.style.left=j.style.bottom="";};
+// джойстик появляется там, где коснулся палец
+const down=e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;const el=e.currentTarget;el.setPointerCapture(id);
+ if(el===z){const o=j.parentElement.getBoundingClientRect(),h=j.offsetWidth/2;j.style.left=Math.max(0,e.clientX-o.left-h)+"px";j.style.bottom=Math.max(0,o.bottom-e.clientY-h)+"px";}
+ initAudio();input.pressed.start=true;mv(e);};
+for(const el of[z,j]){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",mv);for(const n of["pointerup","pointercancel","lostpointercapture"])el.addEventListener(n,e=>{if(e.pointerId===id)home();});}})();
 
 // ---------- оружие ----------
 const mkW=(name,dmg,cd,w,h,col,desc)=>({name,dmg,dur:.2,cd,soul:12,col,lw:12,r:w*.7,desc,side:{w,h,oy:-10},up:{ox:-22,oy:-w+8,w:h,h:w},down:{ox:-22,oy:-8,w:h,h:w}});
