@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<style>html{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#070a12}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Эхо глубин</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Браузерная 2D-метроидвания в тёмной пещере. Бегай, прыгай, бей разным оружием, открывай сундуки, находи рывок, двойной прыжок и другие навыки, ломай треснувшие стены и сражайся со стражем. Клавиатура на компьютере, кнопки поверх экрана на телефоне. Похожа на Hollow Knight, платформер, souls-like.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: desktop = centred 16:9 stage with title row and key legend.
+   Touch = stage fills the screen, controls float over the picture, portrait shows a rotate hint. */
+:root{
+  --ink:#070a12; --rock:#151b2c; --edge:#2b3556; --bone:#ece8da;
+  --soul:#7fe3ff; --ember:#ff7a45; --mute:#8d97b8;
+  --display:"Cinzel",Georgia,"Times New Roman",serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{
+  background:var(--ink); color:var(--bone); font-family:var(--body); font-size:14px;
+  padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.bar{width:100%; max-width:960px; display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0}
+.bar h1{font:700 20px/1 var(--display); letter-spacing:.14em; text-transform:uppercase; margin:0}
+.bar span{color:var(--mute); font-size:12px; margin-right:auto}
+.invbtn{font:600 12px var(--body); color:var(--bone); background:var(--rock); border:1px solid var(--edge); border-radius:6px; padding:7px 14px; cursor:pointer; flex:none}
+.invbtn:hover{border-color:var(--soul)}
+.invbtn:focus-visible{outline:2px solid var(--soul); outline-offset:2px}
+.stage{
+  width:100%; max-width:960px; aspect-ratio:16/9; background:#05070d;
+  border:1px solid var(--edge); border-radius:4px; overflow:hidden; position:relative;
+}
+canvas{display:block; width:100%; height:100%; touch-action:none}
+.keys{width:100%; max-width:960px; margin:0; color:var(--mute); line-height:1.9; font-size:13px}
+kbd{font:500 12px var(--body); background:var(--rock); border:1px solid var(--edge); border-radius:3px; padding:1px 6px; color:var(--bone); white-space:nowrap}
+
+.touch,.rotate{display:none}
+
+/* ---- сенсорный режим ---- */
+html.tm,html.tm body{overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+html.tm body{position:fixed; inset:0; padding:0; display:block; background:#000}
+html.tm .bar,html.tm .keys{display:none}
+html.tm .stage{position:fixed; inset:0; max-width:none; width:auto; aspect-ratio:auto; border:0; border-radius:0; background:#000}
+html.tm canvas{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:auto; height:auto}
+html.tm .touch{display:block; position:absolute; inset:0; pointer-events:none}
+.tb{
+  position:absolute; pointer-events:auto; touch-action:none;
+  font:600 13px var(--body); color:var(--bone); background:rgba(21,27,44,.5);
+  border:1.5px solid rgba(160,175,220,.45); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; padding:0;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.tb.on{background:rgba(127,227,255,.35); border-color:var(--soul)}
+.tb.sm{width:54px; height:54px; font-size:11px}
+.tb.md{width:62px; height:62px; font-size:12px}
+.tb.lg{width:80px; height:80px; font-size:13px}
+.tb.dir{width:84px; height:84px; font-size:26px; border-radius:18px}
+.tb.pin{width:46px; height:46px; font-size:20px}
+/* левый кластер */
+.tb[data-act="left"]{left:calc(env(safe-area-inset-left,0px) + 14px); bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.tb[data-act="right"]{left:calc(env(safe-area-inset-left,0px) + 106px); bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.tb[data-act="up"]{left:calc(env(safe-area-inset-left,0px) + 14px); bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+.tb[data-act="down"]{left:calc(env(safe-area-inset-left,0px) + 106px); bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+/* правый кластер */
+.tb[data-act="jump"]{right:calc(env(safe-area-inset-right,0px) + 14px); bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.tb[data-act="attack"]{right:calc(env(safe-area-inset-right,0px) + 104px); bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+.tb[data-act="dash"]{right:calc(env(safe-area-inset-right,0px) + 14px); bottom:calc(env(safe-area-inset-bottom,0px) + 106px)}
+.tb[data-act="heal"]{right:calc(env(safe-area-inset-right,0px) + 86px); bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
+.tb[data-act="spell"]{right:calc(env(safe-area-inset-right,0px) + 158px); bottom:calc(env(safe-area-inset-bottom,0px) + 106px)}
+.tb[data-act="nova"]{right:calc(env(safe-area-inset-right,0px) + 192px); bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+.tb[data-act="shield"]{right:calc(env(safe-area-inset-right,0px) + 164px); bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
+
+.rotate{
+  position:fixed; inset:0; z-index:20; background:rgba(5,7,13,.96); color:var(--bone);
+  flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px;
+}
+.rotate b{font:700 20px var(--display); letter-spacing:.1em; text-transform:uppercase}
+.rotate span{color:var(--mute); font-size:14px; max-width:26ch; line-height:1.5}
+.rotate i{font-style:normal; font-size:44px; display:block; transform:rotate(90deg)}
+@media (orientation:portrait){html.tm .rotate{display:flex}}
+</style>
+<script>document.documentElement.classList.toggle("tm", matchMedia("(pointer:coarse)").matches);</script>
+
+<div class="bar"><h1>Эхо глубин</h1><span>2D-метроидвания · играй в браузере</span><button class="invbtn" id="invBtn" type="button">Инвентарь</button></div>
+<div class="stage" id="stage">
+  <canvas id="game" aria-label="Игровое поле"></canvas>
+  <div class="touch" id="touch">
+    <button class="tb dir" data-act="left" aria-label="Влево">◀</button>
+    <button class="tb dir" data-act="right" aria-label="Вправо">▶</button>
+    <button class="tb md" data-act="up" aria-label="Вверх">↑</button>
+    <button class="tb md" data-act="down" aria-label="Вниз">↓</button>
+    <button class="tb lg" data-act="jump">Прыжок</button>
+    <button class="tb lg" data-act="attack">Удар</button>
+    <button class="tb md" data-act="dash">Рывок</button>
+    <button class="tb sm" data-act="heal">Лечить</button>
+    <button class="tb sm" data-act="spell" data-need="spark" hidden>Искра</button>
+    <button class="tb sm" data-act="nova" data-need="nova" hidden>Волна</button>
+    <button class="tb sm" data-act="shield" data-need="shield" hidden>Щит</button>
+  </div>
+</div>
+<div class="rotate" id="rotate"><i>📱</i><b>Поверни телефон</b><span>Игра идёт в горизонтальном положении. Поверни экран, и она продолжится.</span></div>
+<p class="keys">
+  <kbd>←</kbd> <kbd>→</kbd> ходьба · <kbd>Пробел</kbd> или <kbd>Z</kbd> прыжок (держи, чтобы выше) · <kbd>X</kbd> удар, с <kbd>↑</kbd> вверх, с <kbd>↓</kbd> в прыжке вниз ·
+  <kbd>Shift</kbd> или <kbd>C</kbd> рывок · <kbd>F</kbd> удерживать, чтобы лечиться за энергию · <kbd>I</kbd> инвентарь и смена оружия ·
+  <kbd>V</kbd> <kbd>B</kbd> <kbd>N</kbd> умения (молния, волна, щит) · сундук и скамья: <kbd>↑</kbd>
+</p>
+<script src="level.js"></script>
+<script src="game.js"></script>
+<script src="game2.js"></script>
+<script src="loot.js"></script>
+<script src="armor.js"></script>
+<script src="render.js"></script>
+<script src="inv.js"></script>
+<script src="render2.js"></script>
+
+</body>
+</html>
