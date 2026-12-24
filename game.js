@@ -54,9 +54,12 @@ if (TM) document.addEventListener("touchmove", e => e.preventDefault(), { passiv
 // кнопки умений показываются, когда умение найдено
 let padSig = "";
 function syncPad() {
-  const p = G.p, sig = p ? Object.keys(p.has).filter(k => p.has[k]).join() : "";
+  const p = G.p, sig = p ? (p.armor ? p.form + ":" : "") + Object.keys(p.has).filter(k => p.has[k]).join() : "";
   if (sig === padSig) return; padSig = sig;
-  document.querySelectorAll("[data-need]").forEach(b => { b.hidden = !(p && p.has[b.dataset.need]); });
+  document.querySelectorAll("[data-need]").forEach(b => { const n = b.dataset.need;
+    b.hidden = !(p && (p.armor || p.has[n]));
+    b.textContent = p && p.armor ? { spark: "Луч", nova: "Волна", shield: p.form === "pony" ? "Звёзды" : "Ракеты" }[n] : { spark: "Искра", nova: "Волна", shield: "Щит" }[n];
+  });
 }
 
 // ---------- звук ----------

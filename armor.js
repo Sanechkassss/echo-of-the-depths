@@ -1,19 +1,20 @@
 "use strict";
 // ---------- Экзоброня (секретный режим, включается кодом на клавиатуре) ----------
-function toggleArmor() {
+const SUIT_TIME = 1.4;                    // сколько секунд броня собирается на герое
+function toggleArmor(form = "exo") {
   const p = G.p;
   if (!p || G.state !== "play" || p.dead) return;
-  p.armor = !p.armor;
+  p.armor = !(p.armor && p.form === form); p.form = form;
   if (p.armor) {
     G.inv.open = false;
     p.hp = p.maxhp; p.hasDash = true; p.soul = 99; p.heal = 0; p.att = 0; p.dash = 0; p.rest = false; p.hurtStun = 0; p.inv = 0;
-    p.vy = -260; p.fireCd = p.beamCd = p.novaCd = p.missCd = 0;
+    p.vx = p.vy = 0; p.suit = SUIT_TIME; p.fireCd = p.beamCd = p.novaCd = p.missCd = 0;
     G.flash = 0.9; G.shake = 12; sfx("boss");
     burst(p.x + 11, p.y + 17, 50, "#9fe9ff", 380, .9, 0);
-    toast("Экзоброня запущена. Стрелки — полёт, X — огонь, V — луч, B — волна, N — ракеты, Shift — таран.", 7);
+    toast(form === "pony" ? "Принцесса Кристаллина! Полёт и магия: «Удар» — искры, V — луч, B — волна, N — звёзды." : TM ? "Экзоброня запущена. Держи «Удар», чтобы стрелять." : "Экзоброня запущена. Стрелки — полёт, X — огонь, V — луч, B — волна, N — ракеты, Shift — таран.", 7);
   } else {
-    p.boost = 0; p.vx = 0; p.vy = 0;
-    toast("Броня снята.", 2.5);
+    p.boost = 0; p.suit = 0; p.vx = 0; p.vy = 0;
+    toast(form === "pony" ? "Ты снова обычный герой." : "Броня снята.", 2.5);
   }
   syncPad();
 }
@@ -29,6 +30,13 @@ function armorUpdate(p, dt, dirIn) {
   p.fireCd -= dt; p.beamCd -= dt; p.novaCd -= dt; p.missCd -= dt;
   p.boost = Math.max(0, p.boost - dt); p.muzzle = Math.max(0, (p.muzzle || 0) - dt);
   p.inv = 0; p.hurtStun = 0; p.soul = 99; p.hasDash = true;
+
+  // сборка: герой стоит, пока части садятся на место
+  if (p.suit > 0) {
+    p.suit -= dt; p.vx = p.vy = 0;
+    if (p.suit <= 0) { G.flash = 0.6; G.shake = 10; sfx("boss"); burst(p.x + 11, p.y + 17, 40, "#9fe9ff", 320, .7, 0); }
+    return;
+  }
 
   // прицел: куда нажаты стрелки, иначе вперёд
   let ax = dirIn, ay = upIn ? -1 : (downIn ? 1 : 0);
@@ -53,12 +61,12 @@ function armorUpdate(p, dt, dirIn) {
   if (input.down.attack && p.fireCd <= 0) {
     p.fireCd = 0.1; p.muzzle = 0.07;
     const cx = p.x + p.w / 2, cy = p.y + 14;
-    G.shots.push({ x: cx + ax * 22 - 7, y: cy + ay * 22 - 7, w: 14, h: 14, vx: ax * 1000, vy: ay * 1000, life: 0.9, dmg: 3,
-      col: "140,240,255", hit: new Set(), breaks: true, soft: true });
+    G.shots.push({ x: cx + ax * 22 - 7, y: cy + ay * 22 - 7, w: 14, h: 14, vx: ax * 1000, vy: ay * 1000, life: 0.9, dmg: 25,
+      col: p.form === "pony" ? "255,160,230" : "140,240,255", hit: new Set(), breaks: true, soft: true });
     sfx("slash");
   }
   if (pr.spell && p.beamCd <= 0) { p.beamCd = 0.7; fireBeam(p, ax, ay); }
-  if (pr.nova && p.novaCd <= 0) { p.novaCd = 1.0; castNova(p, 300, 5); }
+  if (pr.nova && p.novaCd <= 0) { p.novaCd = 1.0; castNova(p, 300, 60); }
   if (pr.shield && p.missCd <= 0) { p.missCd = 1.2; launchMissiles(p); }
 
   // таран: враги, которых касается броня, получают урон
@@ -66,7 +74,7 @@ function armorUpdate(p, dt, dirIn) {
   for (const e of G.enemies) {
     if (e.dead || !overlap(rb, e)) continue;
     if (e.ramAt !== undefined && G.t - e.ramAt < 0.22) continue;
-    e.ramAt = G.t; softHit(e, p.boost > 0 ? 6 : 3, p.vx >= 0 ? 1 : -1);
+    e.ramAt = G.t; softHit(e, p.boost > 0 ? 30 : 15, p.vx >= 0 ? 1 : -1);
   }
   level.chests.forEach((c, i) => { if (!G.chestOpen[i] && overlap(p, chestRect(c, 12))) openChest(i); });
 
@@ -89,7 +97,7 @@ function fireBeam(p, ax, ay) {
     }
     ex = px; ey = py;
     const box = { x: px - 20, y: py - 20, w: 40, h: 40 };
-    for (const e of G.enemies) if (!e.dead && !hit.has(e) && overlap(box, e)) { hit.add(e); damageEnemy(e, 8, ax >= 0 ? 1 : -1); }
+    for (const e of G.enemies) if (!e.dead && !hit.has(e) && overlap(box, e)) { hit.add(e); damageEnemy(e, 100, ax >= 0 ? 1 : -1); }
     level.chests.forEach((c, i) => { if (!G.chestOpen[i] && overlap(box, chestRect(c))) openChest(i); });
   }
   G.beams.push({ x1: cx + ax * 20, y1: cy + ay * 20, x2: ex, y2: ey, life: 0.35, max: 0.35 });
@@ -101,8 +109,8 @@ function launchMissiles(p) {
   const cx = p.x + p.w / 2, cy = p.y + 10;
   for (let i = 0; i < 6; i++) {
     const a = -Math.PI / 2 + (i - 2.5) * 0.5 + (p.face > 0 ? 0.15 : -0.15);
-    G.shots.push({ x: cx - 6, y: cy - 6, w: 12, h: 12, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, speed: 620, life: 2.6, dmg: 5,
-      home: true, col: "255,190,110", hit: new Set(), breaks: true, soft: true, missile: true });
+    G.shots.push({ x: cx - 6, y: cy - 6, w: 12, h: 12, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, speed: 620, life: 2.6, dmg: 30,
+      home: true, col: p.form === "pony" ? "255,230,110" : "255,190,110", hit: new Set(), breaks: true, soft: true, missile: true });
   }
   sfx("dash"); G.shake = Math.max(G.shake, 5);
 }
@@ -166,7 +174,7 @@ function drawEffects() {
   for (const b of G.beams) {
     const a = b.life / b.max;
     ctx.lineCap = "round";
-    for (const [w, col] of [[30, "rgba(127,227,255,"], [12, "rgba(200,245,255,"], [4, "rgba(255,255,255,"]]) {
+    for (const [w, col] of [[30, G.p.form === "pony" ? "rgba(255,120,220," : "rgba(127,227,255,"], [12, G.p.form === "pony" ? "rgba(255,200,240," : "rgba(200,245,255,"], [4, "rgba(255,255,255,"]]) {
       ctx.strokeStyle = col + a * (w > 20 ? 0.35 : 0.95) + ")"; ctx.lineWidth = w * (0.4 + 0.6 * a);
       ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
     }
@@ -174,9 +182,18 @@ function drawEffects() {
 }
 
 function drawArmor(p) {
+  if (p.form === "pony") { drawPony(p); return; }
   const cx = p.x + p.w / 2, by = p.y + p.h, t = G.t, fly = p.flying || p.boost > 0;
   const pulse = 0.7 + Math.sin(t * 6) * 0.3;
   ctx.save(); ctx.translate(cx, by); ctx.scale(p.face, 1);
+  // во время сборки каждая часть прилетает со своей стороны в свою очередь
+  const done = p.suit > 0 ? 1 - p.suit / SUIT_TIME : 1;
+  const part = (i, dx, dy, draw) => {
+    const k = Math.min(1, (done - i * 0.14) / 0.28);
+    if (k <= 0) return;
+    const left = Math.pow(1 - k, 2);
+    ctx.save(); ctx.translate(dx * left, dy * left); draw(); ctx.restore();
+  };
   // свечение вокруг брони
   ctx.fillStyle = "rgba(127,227,255," + (0.08 + 0.05 * pulse) + ")"; ctx.beginPath(); ctx.arc(0, -22, 34, 0, TAU); ctx.fill();
   // пламя из подошв
@@ -189,21 +206,26 @@ function drawArmor(p) {
   }
   const steel = "#8e9bb8", dark = "#262e48", mid = "#3b466b", edge = "#cfe0ff";
   ctx.lineWidth = 1.2; ctx.strokeStyle = edge;
-  // ноги
+  part(0, 0, 90, () => {   // ноги
   ctx.fillStyle = mid; ctx.fillRect(-9, -14, 7, 14); ctx.fillRect(2, -14, 7, 14); ctx.strokeRect(-9, -14, 7, 14); ctx.strokeRect(2, -14, 7, 14);
   ctx.fillStyle = steel; ctx.fillRect(-10, -4, 9, 4); ctx.fillRect(1, -4, 9, 4);
-  // корпус
+  });
+  part(1, -110, 0, () => {   // корпус
   ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-12, -20); ctx.lineTo(12, -20); ctx.lineTo(9, -34); ctx.lineTo(-9, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = steel; ctx.fillRect(-11, -22, 22, 4);                       // пояс
   ctx.fillStyle = "rgba(127,227,255," + (0.5 + 0.4 * pulse) + ")";           // ядро в груди
   ctx.beginPath(); ctx.arc(2, -27, 6, 0, TAU); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(2, -27, 2.6, 0, TAU); ctx.fill();
-  // наплечник
+  });
+  part(2, 100, -40, () => {   // наплечник
   ctx.fillStyle = steel; ctx.beginPath(); ctx.ellipse(-9, -33, 6, 5, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  // голова
+  });
+  part(4, 0, -120, () => {   // голова
   ctx.fillStyle = steel; ctx.beginPath(); ctx.moveTo(-8, -35); ctx.lineTo(8, -35); ctx.lineTo(9, -46); ctx.lineTo(0, -51); ctx.lineTo(-9, -46); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "rgba(160,255,255," + (0.8 + 0.2 * pulse) + ")"; ctx.fillRect(0, -44, 9, 4);   // визор
   ctx.fillStyle = dark; ctx.fillRect(-3, -53, 4, 5);                                              // гребень
+  });
+  part(3, 120, 20, () => {
   // рука с пушкой, направленной вдоль прицела
   const aim = Math.atan2(p.aimY || 0, (p.aimX === undefined ? 1 : p.aimX) * p.face);
   ctx.save(); ctx.translate(6, -27); ctx.rotate(aim);
@@ -211,16 +233,17 @@ function drawArmor(p) {
   ctx.fillStyle = steel; ctx.fillRect(12, -5, 8, 10);
   if (p.muzzle > 0) { ctx.fillStyle = "rgba(190,245,255,.95)"; ctx.beginPath(); ctx.arc(24, 0, 7, 0, TAU); ctx.fill(); }
   ctx.restore();
+  });
   ctx.restore();
 }
 
 function drawArmorHud() {
-  const p = G.p; if (!p || !p.armor) return;
+  const p = G.p; if (!p || !p.armor || TM) return;   // на телефоне подписи есть на самих кнопках
   ctx.fillStyle = "rgba(5,8,16,.7)"; ctx.fillRect(14, VH - 62, 360, 46);
   ctx.strokeStyle = "#7fe3ff"; ctx.lineWidth = 1.5; ctx.strokeRect(14, VH - 62, 360, 46);
-  ctx.textAlign = "left"; ctx.fillStyle = "#7fe3ff"; ctx.font = "700 13px Cinzel, Georgia, serif"; ctx.fillText("ЭКЗОБРОНЯ", 24, VH - 42);
+  ctx.textAlign = "left"; ctx.fillStyle = "#7fe3ff"; ctx.font = "700 13px Cinzel, Georgia, serif"; ctx.fillText(p.form === "pony" ? "КРИСТАЛЛИНА" : "ЭКЗОБРОНЯ", 24, VH - 42);
   ctx.fillStyle = "#a9b3d4"; ctx.font = "400 11px Inter, sans-serif";
-  ctx.fillText("X огонь · V луч · B волна · N ракеты · Shift таран · -1133 снять", 24, VH - 25);
+  ctx.fillText("X огонь · V луч · B волна · N залп · Shift рывок · тот же код — снять", 24, VH - 25);
   const cd = [[p.beamCd, 0.7], [p.novaCd, 1.0], [p.missCd, 1.2]];
   cd.forEach((c, i) => {
     const w = 104, x = 24 + i * 112;

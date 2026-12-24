@@ -73,10 +73,11 @@ function drawOverlays() {
     ctx.fillStyle = "rgba(3,5,10," + a * 0.88 + ")"; ctx.fillRect(0, 0, VW, VH);
     ctx.globalAlpha = a;
     const m = Math.floor(G.time / 60), s = Math.floor(G.time % 60);
-    bigText("СЕРДЦЕ ПЕЩЕРЫ БЬЁТСЯ", 230, 40, "#ff9a66");
-    smallText("Эхо снова слышно во всех залах.", 276, 18, "#a9b3d4");
+    const last = G.lvl >= MAPS.length - 1;
+    bigText(last ? "ВСЕ УРОВНИ ПРОЙДЕНЫ" : "УРОВЕНЬ " + (G.lvl + 1) + " ПРОЙДЕН", 230, 40, "#ff9a66");
+    smallText(last ? "Эхо снова слышно во всех залах." : "Дальше: " + THEMES[G.lvl + 1].name, 276, 18, "#a9b3d4");
     smallText("Время: " + m + ":" + String(s).padStart(2, "0") + "  ·  Геокристаллов: " + G.p.geo, 330, 16, "#ece8da");
-    if (G.winT > 1.5) smallText(TM ? "Коснись экрана, чтобы сыграть ещё" : "Enter или касание — сыграть ещё", 390, 15, "#7fe3ff");
+    if (G.winT > 1.5) smallText(TM ? last ? "Коснись экрана, чтобы сыграть ещё" : "Коснись экрана, чтобы идти дальше" : last ? "Enter или касание — сыграть ещё" : "Enter или касание — дальше", 390, 15, "#7fe3ff");
     ctx.globalAlpha = 1;
   }
   if (G.fade > 0) { ctx.fillStyle = "rgba(2,3,7," + G.fade + ")"; ctx.fillRect(0, 0, VW, VH); }
@@ -112,7 +113,7 @@ let lastT = performance.now(), acc = 0;
 function frame(now) {
   acc += Math.min(0.05, (now - lastT) / 1000); lastT = now;
   const portrait = TM && innerHeight > innerWidth;       // на телефоне в вертикальном положении игра на паузе
-  while (acc >= 1 / 60) { if (!portrait) step(1 / 60); acc -= 1 / 60; }
+  while (acc >= 1 / 60) { if (!portrait && !G.panel) step(1 / 60); acc -= 1 / 60; }
   render();
   requestAnimationFrame(frame);
 }

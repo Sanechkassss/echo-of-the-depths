@@ -36,10 +36,11 @@ function drawTiles(ox, oy) {
     if (t === 4) { if (level.gateClosed) drawGate(x, y); continue; }
     const h = hash(tx, ty);
     if (t === 3) { drawCrack(x, y, h); continue; }
-    ctx.fillStyle = "rgb(" + (20 + h * 8 | 0) + "," + (26 + h * 9 | 0) + "," + (44 + h * 14 | 0) + ")";
+    const th = THEMES[G.lvl || 0], base = th.rock || [20, 26, 44];
+    ctx.fillStyle = "rgb(" + base.map(c => c + h * 12 | 0).join() + ")";
     ctx.fillRect(x, y, T, T);
     if (!solidT(tileAt(tx, ty - 1))) {
-      ctx.fillStyle = "#3a4772"; ctx.fillRect(x, y, T, 4);
+      ctx.fillStyle = th.top || "#3a4772"; ctx.fillRect(x, y, T, 4);
       if (h > 0.62) { ctx.fillStyle = "#2f7a86"; ctx.fillRect(x + h * 10, y - 2, 10, 3); ctx.fillRect(x + 4 + h * 12, y - 4, 3, 3); }
     }
     if (!solidT(tileAt(tx - 1, ty))) { ctx.fillStyle = "#273154"; ctx.fillRect(x, y, 2, T); }
@@ -184,7 +185,10 @@ function drawBolts() {
 }
 
 function drawPlayer(p) {
-  if (p.armor) { drawArmor(p); return; }
+  if (p.armor) {
+    if (p.suit > 0) { p.armor = false; drawPlayer(p); p.armor = true; }   // под деталями виден сам герой
+    drawArmor(p); return;
+  }
   const cx = p.x + p.w / 2, by = p.y + p.h;
   if (p.shield > 0 && (p.shield > 0.7 || Math.floor(G.t * 14) % 2 === 0)) {
     ctx.fillStyle = "rgba(191,243,255,.16)"; ctx.strokeStyle = "rgba(191,243,255,.8)"; ctx.lineWidth = 2;
@@ -276,7 +280,7 @@ function drawParticles() {
 }
 
 function drawLight(ox, oy) {
-  lx.globalCompositeOperation = "source-over"; lx.fillStyle = "rgba(2,4,9,.9)"; lx.fillRect(0, 0, VW, VH);
+  lx.globalCompositeOperation = "source-over"; lx.fillStyle = THEMES[G.lvl || 0].dark || "rgba(2,4,9,.9)"; lx.fillRect(0, 0, VW, VH);
   lx.globalCompositeOperation = "destination-out";
   const hole = (x, y, r, a) => {
     x -= ox; y -= oy; if (x < -r || x > VW + r || y < -r || y > VH + r) return;

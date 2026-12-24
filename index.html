@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>html{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#070a12}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Эхо глубин</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -85,6 +87,18 @@ html.tm .touch{display:block; position:absolute; inset:0; pointer-events:none}
 .rotate span{color:var(--mute); font-size:14px; max-width:26ch; line-height:1.5}
 .rotate i{font-style:normal; font-size:44px; display:block; transform:rotate(90deg)}
 @media (orientation:portrait){html.tm .rotate{display:flex}}
+
+/* мини-кнопки и панель кода */
+.minibar{position:absolute; top:calc(env(safe-area-inset-top,0px) + 6px); left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:5}
+.mini{width:36px; height:32px; padding:0; font-size:17px; color:var(--bone); background:rgba(21,27,44,.65); border:1px solid var(--edge); border-radius:8px; cursor:pointer; touch-action:manipulation}
+.cheat{position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; background:rgba(3,5,10,.6)}
+.cheat-box{display:flex; flex-direction:column; gap:6px; width:190px; padding:10px; background:var(--rock); border:1px solid var(--soul); border-radius:10px}
+.cheat-screen{text-align:center; padding:6px; background:var(--ink); border-radius:6px; color:var(--soul); font-size:15px; letter-spacing:.1em}
+.cheat-pad{display:grid; grid-template-columns:repeat(3,1fr); gap:5px}
+.cheat-key,.cheat-close{height:clamp(26px,8vmin,40px); font:600 14px var(--body); color:var(--bone); background:var(--ink); border:1px solid var(--edge); border-radius:6px; cursor:pointer; touch-action:manipulation}
+html.fs:not(.tm) .bar, html.fs:not(.tm) .keys{display:none}
+html.fs:not(.tm) .stage{position:fixed; inset:0; max-width:none; width:auto; aspect-ratio:auto; border:0; border-radius:0; z-index:10}
+html.fs:not(.tm) canvas{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(100vw,177.78vh); height:min(56.25vw,100vh)}
 </style>
 <script>document.documentElement.classList.toggle("tm", matchMedia("(pointer:coarse)").matches);</script>
 
@@ -116,9 +130,12 @@ html.tm .touch{display:block; position:absolute; inset:0; pointer-events:none}
 <script src="game2.js"></script>
 <script src="loot.js"></script>
 <script src="armor.js"></script>
+<script src="pony.js"></script>
 <script src="render.js"></script>
 <script src="inv.js"></script>
+<script src="levels.js"></script>
 <script src="render2.js"></script>
+<script src="extras.js"></script>
 
 </body>
 </html>

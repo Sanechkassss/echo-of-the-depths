@@ -17,7 +17,9 @@ function resetEnemies() {
   level.gateClosed = false; G.bossActive = false;
   for (const s of level.spawns) {
     if (s.type === "boss" && G.bossDead) continue;
-    G.enemies.push(mkEnemy(s.type, s.tx, s.ty));
+    const e = mkEnemy(s.type, s.tx, s.ty);
+    e.hp = e.maxhp = Math.round(e.hp * (1 + 0.4 * (G.lvl || 0)));   // дальше враги крепче
+    G.enemies.push(e);
   }
   level.geo.forEach((g, i) => {
     if (!G.collected[i]) G.pickups.push({ x: g.tx * T + 12, y: g.ty * T + 12, w: 8, h: 8, vx: 0, vy: 0, still: true, idx: i, life: 1e9 });
@@ -167,7 +169,7 @@ function updatePickups(dt) {
 
 // ---------- запуск и шаг игры ----------
 function newGame() {
-  buildLevel();
+  G.lvl = 0; buildLevel();
   G.p = newPlayer(); G.collected = {}; G.chestOpen = {}; G.hitstop = 0; G.shake = 0; G.flash = 0; G.bossDead = false; G.parts = []; G.toast = null; G.time = 0; G.winT = 0;
   G.respawn = { tx: level.start.tx, ty: level.start.ty };
   placeAt(G.p, G.respawn.tx, G.respawn.ty);
@@ -200,7 +202,7 @@ function step(dt) {
   if (G.state === "title") {
     if (pr.start || pr.jump || pr.attack) newGame();
   } else if (G.state === "win") {
-    G.winT += dt; if (G.winT > 1.5 && (pr.start || pr.jump)) newGame();
+    G.winT += dt; if (G.winT > 1.5 && (pr.start || pr.jump)) { if (G.lvl < MAPS.length - 1) nextLevel(); else newGame(); }
   } else if (G.inv.open && G.state === "play") {
     invInput(pr);
   } else {
