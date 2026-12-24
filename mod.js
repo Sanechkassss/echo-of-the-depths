@@ -1,3 +1,4 @@
+let SKIN={img:HERO,h:56,off:.6,lx:.58,lw:.21};
 "use strict";
 // ---------- управление ----------
 G.haz=[];
@@ -107,7 +108,7 @@ drawEnemy=function(e){const l=G.lvl||0,c=FOE[l][0],x=e.x+e.w/2,y=e.y+e.h/2,B=e.t
  if(B){ctx.beginPath();ctx.moveTo(x,y+2);ctx.lineTo(x+7,y+12);ctx.lineTo(x,y+22);ctx.lineTo(x-7,y+12);ctx.fill();}};
 
 // ---------- скин героя ----------
-const oldDraw=drawPlayer;drawPlayer=function(p){if(p.armor||!HERO.complete)return oldDraw(p);const x=p.x+p.w/2,by=p.y+p.h;
+const oldDraw=drawPlayer;drawPlayer=function(p){if(p.armor||!SKIN.img.complete)return oldDraw(p);const x=p.x+p.w/2,by=p.y+p.h;
  const att=p.att;ctx.save();ctx.translate(x,by);ctx.scale(p.face,1);if(p.inv>0&&Math.floor(G.t*20)%2)ctx.globalAlpha=.4;
  animHero(p);ctx.restore();animWeapon(p,x);
  if(p.shield>0||p.whirl>0||p.heal>0){ctx.strokeStyle=p.whirl>0?"#d27bff":"#8ff0ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,p.y+14,p.whirl>0?60:34,G.t*12,G.t*12+(p.whirl>0?4.5:TAU));ctx.stroke();}};
@@ -117,9 +118,9 @@ function bar(x,y,w,h,v,c){const path=k=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lin
  path(w);ctx.fillStyle="#171226";ctx.fill();if(v>0){path(w*Math.min(1,v));ctx.fillStyle=c;ctx.fill();}path(w);ctx.strokeStyle="#9a92b0";ctx.lineWidth=2;ctx.stroke();}
 function medal(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle="#241a3a";ctx.fill();ctx.strokeStyle="#9a92b0";ctx.lineWidth=4;ctx.stroke();}
 drawHUD=function(){const p=G.p,l=G.lvl||0;ctx.textAlign="left";ctx.font="700 12px Inter,sans-serif";
- bar(80,18,190,16,p.hp/p.maxhp,"#e0454f");bar(80,38,180,14,p.soul/99,"#3fa9e8");
+ bar(80,18,190,16,p.hp/p.maxhp,"#e0454f");bar(80,38,180,14,p.soul/(p.maxSoul||200),"#3fa9e8");
  ctx.fillStyle="#fff";ctx.fillText("HP "+p.hp+"/"+p.maxhp,88,30);ctx.fillText("MP "+Math.floor(p.soul),88,49);ctx.fillStyle="#f0c85a";ctx.fillText("◆ "+p.geo,88,70);
- medal(48,48,36);ctx.save();ctx.beginPath();ctx.arc(48,48,33,0,TAU);ctx.clip();if(HERO.complete)ctx.drawImage(HERO,HERO.width*.42,0,HERO.width*.56,HERO.width*.56,12,14,70,70);ctx.restore();
+ medal(48,48,36);ctx.save();ctx.beginPath();ctx.arc(48,48,33,0,TAU);ctx.clip();if(HERO.complete){const I=SKIN.img,H=I===HERO,k=I.width*(H?.56:.6);ctx.drawImage(I,I.width*(H?.42:.2),0,k,k,12,14,70,70);};ctx.restore();
  ctx.fillStyle="#241a3a";ctx.fillRect(24,80,48,18);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText("LV. "+(l+1),48,93);
  const b=boss();if(b&&G.bossActive){const c=FOE[l][0];bar(300,76,370,14,b.hp/b.maxhp,"#e0454f");bar(300,94,110,5,1-(b.cd||0)/4,c);
   medal(280,82,26);orn(280,88,17,l,c);ctx.fillStyle=c;ctx.fillRect(271,88,6,5);ctx.fillRect(283,88,6,5);
@@ -128,7 +129,7 @@ drawHUD=function(){const p=G.p,l=G.lvl||0;ctx.textAlign="left";ctx.font="700 12p
 
 // ---------- анимация героя ----------
 const heroCv=Object.assign(document.createElement('canvas'),{width:360,height:300});
-function animHero(p){const t=G.t,run=p.ground&&Math.abs(p.vx)>30,air=!p.ground,dash=p.dash>0,h=56,w=h*HERO.width/HERO.height;
+function animHero(p){const t=G.t,run=p.ground&&Math.abs(p.vx)>30,air=!p.ground,dash=p.dash>0,h=SKIN.h,w=h*SKIN.img.width/SKIN.img.height;
  if(p.ground&&p.was===false)p.landAt=t; p.was=p.ground;
  const land=Math.max(0,1-(t-(p.landAt??-9))/.18),atk=p.att>0?Math.sin(Math.PI*(1-p.att/p.attMax)):0,ph=p.anim*16;
  let sx=1,sy=1,rot=0,dy=0,dx=0;
@@ -139,15 +140,15 @@ function animHero(p){const t=G.t,run=p.ground&&Math.abs(p.vx)>30,air=!p.ground,d
  if(atk){dx=atk*7;rot+=p.attDir==="up"?-atk*.3:atk*(p.attDir==="down"?.5:.22);}
  if(p.hurtStun>0)rot=-.35;
  const hc=heroCv.getContext('2d');hc.setTransform(1,0,0,1,0,0);hc.clearRect(0,0,360,300);hc.setTransform(3,0,0,3,180,240);
- const compose=()=>{const off=0,W=HERO.width,H=HERO.height,left=-w*.6+off,cut=.74,legX=.58,n=14;
+ const compose=()=>{const off=0,W=SKIN.img.width,H=SKIN.img.height,left=-w*SKIN.off+off,cut=.74,legX=SKIN.lx,lw=SKIN.lw,n=14;
   // плащ: полоски слева колышутся, чем дальше от тела, тем сильнее
-  const amp=dash?1:run?4.5:air?5:2.2,speed=run||air?14:4;
-  for(let i=0;i<n;i++){const u=i/n,free=Math.max(0,.45-u)/.45,oy=Math.sin(t*speed+u*11)*amp*free+(air?-p.vy*.008*free:0),part=u<legX?1:cut;
-   hc.drawImage(HERO,u*W,0,W/n+1,H*part,left+u*w,-h+oy,w/n+.6,h*part);}
+  const amp=(SKIN.amp||1)*(dash?1:run?4.5:air?5:2.2),speed=run||air?14:4;
+  for(let i=0;i<n;i++){const u=i/n,free=Math.max(0,.45-u)/.45,oy=Math.sin(t*speed+u*11)*amp*free+(air?-p.vy*.008*free:0),part=u<legX||u>=legX+2*lw?1:cut;
+   hc.drawImage(SKIN.img,u*W,0,W/n+1,H*part,left+u*w,-h+oy,w/n+.6,h*part);}
   // ноги: две половины шагают по очереди
-  for(let j=0;j<2;j++){const u=legX+j*.2,uw=j?1-u:.2,s=Math.sin(ph+j*Math.PI);
+  for(let j=0;j<2;j++){const u=legX+j*lw,uw=lw,s=Math.sin(ph+j*Math.PI);
    const mx=run?s*4:air?(j?3:-2):0,my=run?-Math.max(0,Math.cos(ph+j*Math.PI))*4:air?-4:0;
-   hc.drawImage(HERO,u*W,H*cut,uw*W,H*(1-cut),left+u*w+mx,-h*(1-cut)+my-.5,uw*w+.5,h*(1-cut));}};
+   hc.drawImage(SKIN.img,u*W,H*cut,uw*W,H*(1-cut),left+u*w+mx,-h*(1-cut)+my-.5,uw*w+.5,h*(1-cut));}};
  compose();const body=o=>ctx.drawImage(heroCv,-60+o,-80,120,100);
  ctx.save();ctx.translate(dx,2+dy);
  if(dash){const a=ctx.globalAlpha;for(let i=3;i>0;i--){ctx.globalAlpha=a*.14*(4-i);body(-i*13);}ctx.globalAlpha=a;}
@@ -176,7 +177,7 @@ function animWeapon(p,x){const id=p.weapon,W=WEAPONS[id]||WEAPONS.nail,kind=KIND
  const hold=(ang,dx,dy,a)=>{ctx.save();ctx.globalAlpha=a??1;ctx.translate(dx,dy);ctx.rotate(ang);ctx.shadowColor="rgb("+col+")";ctx.shadowBlur=on?10:3;weaponShape(id,col);ctx.restore();};
  const trail=(r,a0,a1,wd)=>{for(let i=0;i<8;i++){const u=i/8,s=a0+(a1-a0)*u,f=a0+(a1-a0)*(u+.14);ctx.strokeStyle="rgba("+col+","+u*(1-k*k)*.9+")";ctx.lineWidth=wd*(.2+u);ctx.beginPath();ctx.arc(0,0,r,Math.min(s,f),Math.max(s,f));ctx.stroke();}};
  const R=Math.max(36,(p.attDir==="side"?W.side.w:W.up.h)*.75);
- if(!on){hold(.75+Math.sin(G.t*3)*.06+(p.ground&&Math.abs(p.vx)>30?Math.sin(p.anim*16)*.15:0),9,5);}
+ if(!on){hold((SKIN.img===HERO?.75:-.6)+Math.sin(G.t*3)*.06+(p.ground&&Math.abs(p.vx)>30?Math.sin(p.anim*16)*.15:0),9,5);}
  else if(kind==="thrust"){const s=Math.sin(Math.PI*Math.min(1,k*1.15)),d=s*(W.side.w-55);hold(0,d,3);
   ctx.strokeStyle="rgba("+col+","+s*.8+")";ctx.lineWidth=2;for(const o of[-7,0,7]){ctx.beginPath();ctx.moveTo(d,3+o);ctx.lineTo(d+55+(o?0:12),3+o*.4);ctx.stroke();}}
  else if(kind==="dual"){for(let i=0;i<2;i++){const s=Math.sin(Math.PI*Math.min(1,Math.max(0,k*1.6-i*.5))),oy=(i?8:-6)*combo;hold(oy*-.02,6+s*22,oy);
