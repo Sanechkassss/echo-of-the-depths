@@ -138,6 +138,18 @@ html.fs:not(.tm) canvas{position:absolute; left:50%; top:50%; transform:translat
 #joy i{background:radial-gradient(circle at 38% 32%,#8fc4ff,#1f62d6 70%);border:3px solid #0d0a16;box-sizing:border-box}
 #zone{position:absolute;left:0;bottom:0;width:42%;height:72%;pointer-events:auto;touch-action:none}
 </style>
+<style>
+#touch .tb[data-act="jump"]{width:calc(24*var(--u));height:calc(24*var(--u));font-size:calc(3.6*var(--u));right:calc(env(safe-area-inset-right,0px) + 6*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 10*var(--u))}
+#touch .tb[data-act="attack"]{width:calc(24*var(--u));height:calc(24*var(--u));font-size:calc(3.6*var(--u));right:calc(env(safe-area-inset-right,0px) + 34*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 4*var(--u))}
+#touch .tb[data-act="dash"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 4*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 38*var(--u))}
+#touch .tb[data-act="whirl"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 18*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 42*var(--u))}
+#touch .tb[data-act="slam"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 31*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 36*var(--u))}
+#touch .tb[data-act="fan"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 44*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 32*var(--u))}
+#touch .tb[data-act="spell"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 58*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 24*var(--u))}
+#touch .tb[data-act="heal"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 62*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 8*var(--u))}
+#touch .tb[data-act="nova"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 24*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 55*var(--u))}
+#touch .tb[data-act="shield"]{width:calc(10*var(--u));height:calc(10*var(--u));font-size:calc(2.2*var(--u));right:calc(env(safe-area-inset-right,0px) + 39*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 49*var(--u))}
+</style>
 <script>document.documentElement.classList.toggle("tm", matchMedia("(pointer:coarse)").matches);</script>
 
 <div class="bar"><h1>Эхо глубин</h1><span>2D-метроидвания · играй в браузере</span><button class="invbtn" id="invBtn" type="button">Инвентарь</button></div>
