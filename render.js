@@ -1,6 +1,9 @@
 "use strict";
-const lc = document.createElement("canvas"); lc.width = VW; lc.height = VH;
-const lx = lc.getContext("2d");
+const lc = document.createElement("canvas"); lc.width = VW / 4; lc.height = VH / 4;
+const lx = lc.getContext("2d"); lx.setTransform(.25, 0, 0, .25, 0, 0);
+const glow = document.createElement("canvas"); glow.width = glow.height = 128;
+{ const c = glow.getContext("2d"), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "#000"); g.addColorStop(.5, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }
 const TAU = Math.PI * 2;
 
 function drawBackground(ox, oy) {
@@ -284,9 +287,7 @@ function drawLight(ox, oy) {
   lx.globalCompositeOperation = "destination-out";
   const hole = (x, y, r, a) => {
     x -= ox; y -= oy; if (x < -r || x > VW + r || y < -r || y > VH + r) return;
-    const g = lx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(0,0,0," + a + ")"); g.addColorStop(0.5, "rgba(0,0,0," + a * 0.55 + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
-    lx.fillStyle = g; lx.fillRect(x - r, y - r, r * 2, r * 2);
+    lx.globalAlpha = Math.max(0, Math.min(1, a)); lx.drawImage(glow, x - r, y - r, r * 2, r * 2); lx.globalAlpha = 1;
   };
   const p = G.p;
   if (p) hole(p.x + p.w / 2, p.y + 16, p.dead ? 120 : 320, 1);
@@ -303,5 +304,5 @@ function drawLight(ox, oy) {
   if (p && p.armor) hole(p.x + p.w / 2, p.y + 16, 460, 1);
   level.chests.forEach((c, i) => { if (!G.chestOpen[i]) hole(c.tx * T + 16, (c.ty + 1) * T - 14, 100, 0.8); });
   for (const q of G.parts) if (q.s > 6) hole(q.x, q.y, 70, 0.4);
-  ctx.drawImage(lc, 0, 0);
+  ctx.drawImage(lc, 0, 0, VW, VH);
 }

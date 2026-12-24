@@ -85,7 +85,7 @@ function drawOverlays() {
 }
 
 function render() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(cv.width / VW, 0, 0, cv.height / VH, 0, 0);
   const sh = G.shake, ox = Math.round(G.cam.x + (Math.random() - 0.5) * sh), oy = Math.round(G.cam.y + (Math.random() - 0.5) * sh);
   drawBackground(ox, oy);
   ctx.save(); ctx.translate(-ox, -oy);
@@ -113,8 +113,9 @@ let lastT = performance.now(), acc = 0;
 function frame(now) {
   acc += Math.min(0.05, (now - lastT) / 1000); lastT = now;
   const portrait = TM && innerHeight > innerWidth;       // на телефоне в вертикальном положении игра на паузе
+  const drawNow = acc >= 1 / 60;
   while (acc >= 1 / 60) { if (!portrait && !G.panel) step(1 / 60); acc -= 1 / 60; }
-  render();
+  if (drawNow) render();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

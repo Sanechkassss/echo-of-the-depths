@@ -1,5 +1,5 @@
 "use strict";
-const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+const cv = document.getElementById("game"), ctx = cv.getContext("2d", { alpha: false });
 const VW = 960, VH = 540;
 cv.width = VW; cv.height = VH;
 const G = { state: "title", t: 0, time: 0, shake: 0, hitstop: 0, flash: 0, cam: { x: 0, y: 0 }, toast: null,
