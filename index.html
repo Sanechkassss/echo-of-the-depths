@@ -100,16 +100,32 @@ html.fs:not(.tm) .bar, html.fs:not(.tm) .keys{display:none}
 html.fs:not(.tm) .stage{position:fixed; inset:0; max-width:none; width:auto; aspect-ratio:auto; border:0; border-radius:0; z-index:10}
 html.fs:not(.tm) canvas{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(100vw,177.78vh); height:min(56.25vw,100vh)}
 </style>
+<style>
+#touch{--u:min(1vmin,4.6px)}
+#touch .tb{width:calc(12.5*var(--u));height:calc(12.5*var(--u));font-size:calc(2.6*var(--u));flex-direction:column;background:radial-gradient(circle at 35% 30%,rgba(110,90,150,.85),rgba(28,20,48,.8));border:2px solid #9b86c9;box-shadow:0 0 0 3px rgba(20,14,34,.8),0 0 12px rgba(170,100,255,.35)}
+#touch .tb.on{filter:brightness(1.7)}
+#touch .tb[hidden]{display:none}
+.tb::before{font-size:2em;line-height:1.1}
+#touch .tb[data-act="attack"]{width:calc(22*var(--u));height:calc(22*var(--u));right:calc(env(safe-area-inset-right,0px) + 3*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 3*var(--u))}.tb[data-act="attack"]::before{content:"⚔"}
+#touch .tb[data-act="jump"]{width:calc(17*var(--u));height:calc(17*var(--u));right:calc(env(safe-area-inset-right,0px) + 27*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 3*var(--u))}.tb[data-act="jump"]::before{content:"⤒"}
+#touch .tb[data-act="dash"]{width:calc(15*var(--u));height:calc(15*var(--u));right:calc(env(safe-area-inset-right,0px) + 4*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 28*var(--u))}.tb[data-act="dash"]::before{content:"≫"}
+#touch .tb[data-act="heal"]{right:calc(env(safe-area-inset-right,0px) + 46*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 3*var(--u))}.tb[data-act="heal"]::before{content:"✚"}
+#touch .tb[data-act="spell"]{right:calc(env(safe-area-inset-right,0px) + 22*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 24*var(--u))}.tb[data-act="spell"]::before{content:"ϟ"}
+#touch .tb[data-act="nova"]{right:calc(env(safe-area-inset-right,0px) + 36*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 23*var(--u))}.tb[data-act="nova"]::before{content:"◎"}
+#touch .tb[data-act="shield"]{right:calc(env(safe-area-inset-right,0px) + 5*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 46*var(--u))}.tb[data-act="shield"]::before{content:"⛨"}
+#touch .tb[data-act="slam"]{right:calc(env(safe-area-inset-right,0px) + 20*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 39*var(--u))}.tb[data-act="slam"]::before{content:"▼"}
+#touch .tb[data-act="whirl"]{right:calc(env(safe-area-inset-right,0px) + 34*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 39*var(--u))}.tb[data-act="whirl"]::before{content:"🌀"}
+#touch .tb[data-act="fan"]{right:calc(env(safe-area-inset-right,0px) + 50*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 18*var(--u))}.tb[data-act="fan"]::before{content:"✦"}
+#joy{position:absolute;pointer-events:auto;touch-action:none;left:calc(env(safe-area-inset-left,0px) + 4*var(--u));bottom:calc(env(safe-area-inset-bottom,0px) + 4*var(--u));width:calc(36*var(--u));height:calc(36*var(--u));border-radius:50%;background:rgba(40,32,66,.5);border:2px solid #9b86c9}
+#joy i{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8d80ad,#332a4c)}
+</style>
 <script>document.documentElement.classList.toggle("tm", matchMedia("(pointer:coarse)").matches);</script>
 
 <div class="bar"><h1>Эхо глубин</h1><span>2D-метроидвания · играй в браузере</span><button class="invbtn" id="invBtn" type="button">Инвентарь</button></div>
 <div class="stage" id="stage">
   <canvas id="game" aria-label="Игровое поле"></canvas>
   <div class="touch" id="touch">
-    <button class="tb dir" data-act="left" aria-label="Влево">◀</button>
-    <button class="tb dir" data-act="right" aria-label="Вправо">▶</button>
-    <button class="tb md" data-act="up" aria-label="Вверх">↑</button>
-    <button class="tb md" data-act="down" aria-label="Вниз">↓</button>
+    <div id="joy"><i></i></div>
     <button class="tb lg" data-act="jump">Прыжок</button>
     <button class="tb lg" data-act="attack">Удар</button>
     <button class="tb md" data-act="dash">Рывок</button>
@@ -117,6 +133,7 @@ html.fs:not(.tm) canvas{position:absolute; left:50%; top:50%; transform:translat
     <button class="tb sm" data-act="spell" data-need="spark" hidden>Искра</button>
     <button class="tb sm" data-act="nova" data-need="nova" hidden>Волна</button>
     <button class="tb sm" data-act="shield" data-need="shield" hidden>Щит</button>
+    <button class="tb" data-act="slam">Обвал</button><button class="tb" data-act="whirl">Вихрь</button><button class="tb" data-act="fan">Залп</button>
   </div>
 </div>
 <div class="rotate" id="rotate"><i>📱</i><b>Поверни телефон</b><span>Игра идёт в горизонтальном положении. Поверни экран, и она продолжится.</span></div>
@@ -136,6 +153,8 @@ html.fs:not(.tm) canvas{position:absolute; left:50%; top:50%; transform:translat
 <script src="levels.js"></script>
 <script src="render2.js"></script>
 <script src="extras.js"></script>
+<script src="sprite.js"></script>
+<script src="mod.js"></script>
 
 </body>
 </html>

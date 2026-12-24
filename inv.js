@@ -1,7 +1,7 @@
 "use strict";
 // ---------- инвентарь: сетка 6 x 3 ----------
-const INV = { x: 60, y: 14, w: 840, h: 512 }, INV_COLS = 6, INV_SLOT = 108, INV_PITCH = 126;
-const INV_ORDER = ["nail", "hammer", "spear", "scythe", "flame", "dagger", "axe", "light",
+const INV = { x: 60, y: 14, w: 840, h: 512 }, INV_COLS = 7, INV_SLOT = 100, INV_PITCH = 112;
+const INV_ORDER = ["nail", "hammer", "spear", "scythe", "flame", "dagger", "axe", "light", "voidedge", "glaive", "claws",
   "dash", "doublejump", "wall", "magnet", "vamp", "spark", "nova", "shield", "geo"];
 const INV_SKILLS = { doublejump: 1, wall: 1, magnet: 1, vamp: 1, spark: 1, nova: 1, shield: 1 };
 
