@@ -4,13 +4,14 @@ let SKIN={img:HERO,h:56,off:.6,lx:.58,lw:.21};
 G.haz=[];
 Object.assign(KEYMAP,{KeyG:"slam",KeyH:"whirl",KeyT:"fan"});
 (()=>{const j=document.getElementById("joy"),k=j.firstElementChild;let id=null;
-const set=(x,y)=>{setAct("left",x<-.3);setAct("right",x>.3);setAct("up",y<-.6);setAct("down",y>.6);k.style.transform=`translate(${x*70}%,${y*70}%)`;};
-const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.max(1,Math.hypot(x,y));set(x/l,y/l);};
+let box=null,knob="",wait=false;
+const set=(x,y)=>{setAct("left",x<-.3);setAct("right",x>.3);setAct("up",y<-.6);setAct("down",y>.6);knob=`translate3d(${x*70}%,${y*70}%,0)`;if(!wait){wait=true;requestAnimationFrame(()=>{wait=false;k.style.transform=knob;});}};
+const mv=e=>{if(e.pointerId!==id)return;const r=box;let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.max(1,Math.hypot(x,y));set(x/l,y/l);};
 const z=document.getElementById("zone"),home=()=>{id=null;set(0,0);j.style.left=j.style.bottom="";};
 // джойстик появляется там, где коснулся палец
 const down=e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;const el=e.currentTarget;el.setPointerCapture(id);
  if(el===z){const o=j.parentElement.getBoundingClientRect(),h=j.offsetWidth/2;j.style.left=Math.max(0,e.clientX-o.left-h)+"px";j.style.bottom=Math.max(0,o.bottom-e.clientY-h)+"px";}
- initAudio();input.pressed.start=true;mv(e);};
+ box=j.getBoundingClientRect();initAudio();input.pressed.start=true;mv(e);};
 for(const el of[z,j]){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",mv);for(const n of["pointerup","pointercancel","lostpointercapture"])el.addEventListener(n,e=>{if(e.pointerId===id)home();});}})();
 
 // ---------- оружие ----------

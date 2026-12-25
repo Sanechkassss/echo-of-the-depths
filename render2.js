@@ -109,11 +109,12 @@ function initWorld() {
 }
 initWorld();
 
-let lastT = performance.now(), acc = 0;
+let lastT = performance.now(), acc = 0, lastDraw = 0;
 function frame(now) {
   acc += Math.min(0.05, (now - lastT) / 1000); lastT = now;
   const portrait = TM && innerHeight > innerWidth;       // на телефоне в вертикальном положении игра на паузе
-  const drawNow = acc >= 1 / 60;
+  if (Math.abs(acc - 1 / 60) < .003) acc = 1 / 60;
+  const drawNow = now - lastDraw > 12; if (drawNow) lastDraw = now;
   while (acc >= 1 / 60) { if (!portrait && !G.panel) step(1 / 60); acc -= 1 / 60; }
   if (drawNow) render();
   requestAnimationFrame(frame);
