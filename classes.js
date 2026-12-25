@@ -17,7 +17,7 @@ const SK={
  wave:["Волна",p=>castNova(p,130,2)],
  boom:["Взрыв",p=>{castNova(p,100,3);burst(p.x+11,p.y+17,40,"#ff7a45",300,.7,0);}],
  bolt:["Молния",p=>{p.soul+=33;castSpark(p);}],
- storm:["Гроза",p=>{for(const e of[...G.enemies])if(Math.hypot(e.x-p.x,e.y-p.y)<330){burst(e.x+e.w/2,e.y,24,"#9ff6ff",260,.5,300);damageEnemy(e,3,p.face);}sfx("thunder");G.flash=.3;}],
+ storm:["Гроза",p=>{for(const e of[...G.enemies])if(Math.hypot(e.x-p.x,e.y-p.y)<330){burst(e.x+e.w/2,e.y,24,"#9ff6ff",260,.5,300);damageEnemy(e,2,p.face);}p.sk=3;sfx("thunder");G.flash=.3;}],
  blink:["Скачок",p=>{burst(p.x+11,p.y+17,18,"#c56bff",150,.4,0);for(let i=0;i<16;i++){const x=p.x+p.face*10,edge=x+(p.face>0?p.w:0);if([2,p.h/2,p.h-2].some(d=>solidT(tileAt(Math.floor(edge/T),Math.floor((p.y+d)/T)))))break;p.x=x;}p.inv=Math.max(p.inv,.3);}],
  knives:["Клинки",fan("190,255,200",110)],spears:["Копья",fan("200,225,255",45)],fire:["Пламя",fan("255,150,80",150)],void:["Бездна",fan("200,120,255",110)]};
 const WSK={nail:["lunge","shield"],hammer:["slam","bolt"],spear:["spears","lunge"],scythe:["whirl","wave"],flame:["fire","boom"],dagger:["knives","blink"],axe:["slam","whirl"],light:["bolt","shield"],voidedge:["void","blink"],glaive:["bolt","storm"],claws:["lunge","whirl"]};
@@ -31,7 +31,7 @@ const hurt=hurtPlayer;hurtPlayer=function(x){const p=G.p;
  if(cls==="warrior"&&p.block<=0&&p.inv<=0&&p.shield<=0&&!p.dead&&!p.rest&&!p.armor){p.block=8;p.inv=1;sfx("hit");burst(p.x+11,p.y+17,20,"#ff6a5a",220,.5,0);toast("Блок!",1);return false;}
  const r=hurt(x);if(r)p.calm=0;return r;};
 const dm=damageEnemy;damageEnemy=function(e,d,dir,W){
- if(cls==="assassin"&&Math.random()<.25){d*=2;burst(e.x+e.w/2,e.y,10,"#ff5a96",220,.4,0);}
+ if(cls==="assassin"&&Math.random()<.15){d*=2;burst(e.x+e.w/2,e.y,10,"#ff5a96",220,.4,0);}
  if(cls==="warrior"&&W||cls==="mage"&&!W)d+=1;return dm(e,d,dir,W);};
 
 const up=updatePlayer;updatePlayer=function(dt){const p=G.p,pr=input.pressed;let k=-1;
@@ -42,7 +42,7 @@ const up=updatePlayer;updatePlayer=function(dt){const p=G.p,pr=input.pressed;let
  // самоисцеление: 4 с без урона — +1 здоровье
  if(p.hp<p.maxhp&&(p.calm+=dt)>=4){p.calm=0;p.hp++;burst(p.x+11,p.y+14,12,"#7dff8a",120,.6,-60);}else if(p.hp>=p.maxhp)p.calm=0;
  const n=["spark","nova","shield"].filter(a=>p.has[a]).length;if(n>p.got){p.maxSoul+=30*(n-p.got);p.got=n;}
- if(k>=0&&!(p.sk>0)){const cost=cls==="mage"?25:40;if(p.soul<cost)toast("Мало энергии",1);else{p.soul-=cost;p.sk=.6;SK[skills(p)[k]][1](p);}}
+ if(k>=0&&!(p.sk>0)){const cost=cls==="mage"?35:40;if(p.soul<cost)toast("Мало энергии",1);else{p.soul-=cost;p.sk=.6;SK[skills(p)[k]][1](p);}}
  if(cls!=="assassin"&&Math.random()<.12)burst(p.x+Math.random()*22,p.y+Math.random()*30,1,cls==="mage"?"#c58bff":"#ff6a4a",40,.6,-90);};
 
 let sig="";syncPad=function(){const p=G.p;if(!p)return;const s=p.weapon+(p.armor?p.form:"");if(s===sig)return;sig=s;

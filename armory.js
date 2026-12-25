@@ -60,8 +60,8 @@ function paint(){const p=G.p,top=shop.querySelector(".list")?.scrollTop||0,inv=m
   cards=list(cls).map(u=>{const on=p.worn.includes(u.id);return card(`data-b="${u.id}"`,on,"",u.name,u.text,on?"✓ Надет · снять":p.bought.includes(u.id)?"Надеть":"Купить ◆ "+u.price);}).join("");}
  else if(tab==="relics")cards=invItems().filter(i=>!WEAPONS[i.id]).map(i=>card("",i.have&&i.id!=="geo","",i.name,i.desc,i.have?"есть":"не найдено")).join("");
  else{hint=note||`${CAT[tab][0]} оружие: лучше всего подходит классу «${CAT[tab][1]}» (+1 урон), но взять может любой.`;
-  cards=Object.entries(WEAPONS).filter(([id,w])=>w.cat===tab&&(inv||!p.owned[id])).map(([id,w])=>{const own=p.owned[id],on=p.weapon===id;
-   return card(`data-w="${id}"`,on,wIcon(id),w.name+(tab===BEST[cls]?" ★":""),`Урон ${w.dmg} · удар ${w.cd} с. Умения: ${WSK[id].map(k=>SK[k][0]).join(", ")}`,on?"✓ В руке":own?"Взять":inv?"Нет · купи в 🛒":"Купить ◆ "+w.price);}).join("")||"<p>Всё в этом разделе уже куплено.</p>";}
+  cards=Object.entries(WEAPONS).filter(([id,w])=>w.cat===tab&&(inv||!p.owned[id]&&!w.secret)).map(([id,w])=>{const own=p.owned[id],on=p.weapon===id;
+   return card(`data-w="${id}"`,on,wIcon(id),w.name+(tab===BEST[cls]?" ★":""),`${w.secret?"★★ Легендарное":w.price>=70?"Редкое":"Обычное"}. Урон ${w.dmg+(p.up[id]||0)} · удар ${w.cd} с. Умения: ${WSK[id].map(k=>SK[k][0]).join(", ")}`,on?"✓ В руке":own?"Взять":inv?w.secret?"Ищи тайник":"Нет · купи в 🛒":"Купить ◆ "+w.price);}).join("")||"<p>Всё в этом разделе уже куплено.</p>";}
  shop.innerHTML=`<header><b>${inv?"ИНВЕНТАРЬ":"МАГАЗИН"} · ${CLS[cls].name}</b><span>◆ ${p.geo}</span><button data-x>✕</button></header><nav>${tabs.map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}</nav><p>${hint}</p><div class="list">${cards}</div>`;
  shop.querySelector(".list").scrollTop=top;}
 function openWin(m){if(menu||!G.p||G.state!=="play"||G.p.dead){toast("Доступно во время игры",1.5);return;}
@@ -73,7 +73,7 @@ function openWin(m){if(menu||!G.p||G.state!=="play"||G.p.dead){toast("Досту
    else if(mode==="shop"){if(p.geo<w.price)note="Не хватает кристаллов: нужно ◆ "+w.price;else{p.geo-=w.price;p.owned[d.w]=true;p.weapon=d.w;note=w.name+" теперь в руке.";sfx("geo");}}}
   if(d.b){const u=list(cls).find(u=>u.id===d.b),i=p.worn.indexOf(u.id);
    if(i>=0)p.worn.splice(i,1);else{if(!p.bought.includes(u.id)){if(p.geo<u.price){note="Не хватает кристаллов: нужно ◆ "+u.price;return paint();}p.geo-=u.price;p.bought.push(u.id);sfx("geo");}
-    if(p.worn.length<MAX)p.worn.push(u.id);else note="Уже надето 8 бафов: сначала сними один.";}recalc(p);}
+    const rest=p.worn.filter(id=>!list(cls).some(o=>o.id===id&&o.k===u.k));if(rest.length<MAX)p.worn=rest.concat(u.id);else note="Уже надето 8 бафов: сначала сними один.";}recalc(p);}
   paint();};
  document.getElementById("stage").appendChild(shop);paint();}
 toggleInv=function(open){if(shop&&open!==true)return closeShop();if(open!==false)openWin("inv");};
