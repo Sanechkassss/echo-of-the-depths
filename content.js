@@ -6,7 +6,7 @@ for(const[id,name,cat,type,dmg,cd,len,col,sk]of[["sunblade","Клинок Сол
  ["phoenix","Посох Феникса","magic","staff",4,.4,108,"255,140,50","fire storm"],["eternity","Сфера Вечности","magic","orb",4,.34,100,"140,255,250","storm blink"]]){
  WEAPONS[id]=Object.assign(mkW(name,dmg,cd,len,48,col,""),{cat,secret:true,price:999});TYPE[id]=type;WSK[id]=sk.split(" ");KIND[id]=type==="dagger"?"dual":type==="scythe"||type==="staff"?"sweep":type==="orb"?"slash":"heavy";
  WEAPONS[id].desc="Легендарное оружие из тайника.";}
-const TAL={assassin:[["crit","Клинок","+3% крита",3],["dodge","Тень","+3% уворота",3],["dmg","Яд","+1 урон за 2 очка",.5]],
+window.TAL={assassin:[["crit","Клинок","+3% крита",3],["dodge","Тень","+3% уворота",3],["dmg","Яд","+1 урон за 2 очка",.5]],
  mage:[["skill","Огонь","+1 урон умений за 2 очка",.5],["slow","Лёд","+8% шанс заморозить врага",8],["en","Тайна","+15 энергии",15]],
  warrior:[["hp","Крепость","+1 здоровье",1],["dmg","Ярость","+1 урон за 2 очка",.5],["leech","Вампиризм","+4% лечения за убийство",4]]};
 const tal=(p,k)=>Math.floor(TAL[cls].reduce((s,[key,,,v],i)=>s+(key===k?v*(p.tal[cls+i]||0):0),0));

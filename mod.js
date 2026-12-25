@@ -121,7 +121,7 @@ function medal(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle="#241a3
 drawHUD=function(){const p=G.p,l=G.lvl||0;ctx.textAlign="left";ctx.font="700 12px Inter,sans-serif";
  bar(80,18,190,16,p.hp/p.maxhp,"#e0454f");bar(80,38,180,14,p.soul/(p.maxSoul||200),"#3fa9e8");
  ctx.fillStyle="#fff";ctx.fillText("HP "+p.hp+"/"+p.maxhp,88,30);ctx.fillText("MP "+Math.floor(p.soul),88,49);ctx.fillStyle="#f0c85a";ctx.fillText("◆ "+p.geo,88,70);
- medal(48,48,36);ctx.save();ctx.beginPath();ctx.arc(48,48,33,0,TAU);ctx.clip();if(HERO.complete){const I=SKIN.img,H=I===HERO,k=I.width*(H?.56:.6);ctx.drawImage(I,I.width*(H?.42:.2),0,k,k,12,14,70,70);};ctx.restore();
+ medal(48,48,36);ctx.save();ctx.beginPath();ctx.arc(48,48,33,0,TAU);ctx.clip();if(HERO.complete){const I=SKIN.img,H=I===HERO||I.hero,k=I.width*(H?.56:.6);ctx.drawImage(I,I.width*(H?.42:.2),0,k,k,12,14,70,70);};ctx.restore();
  ctx.fillStyle="#241a3a";ctx.fillRect(24,80,48,18);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText("LV. "+(l+1),48,93);
  const b=boss();if(b&&G.bossActive){const c=FOE[l][0];bar(300,76,370,14,b.hp/b.maxhp,"#e0454f");bar(300,94,110,5,1-(b.cd||0)/4,c);
   medal(280,82,26);orn(280,88,17,l,c);ctx.fillStyle=c;ctx.fillRect(271,88,6,5);ctx.fillRect(283,88,6,5);
